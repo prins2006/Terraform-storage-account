@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/api/client.ts","./src/components/AdminCatalogPanel.tsx","./src/components/CartDrawer.tsx","./src/components/DiagnosticsPanel.tsx","./src/components/KansoLogo.tsx","./src/components/LoginPage.tsx","./src/components/OrdersPanel.tsx","./src/components/ProductModal.tsx"],"version":"5.9.3"}

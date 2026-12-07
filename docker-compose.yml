@@ -1,0 +1,165 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: online-boutique-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cloudvault}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_admin}
+      APP_DB_USER: app_user
+      APP_DB_PASSWORD: ${DB_PASSWORD:-app_secret_password}
+      IAM_DB_USER: iam_demo_user
+    ports:
+      - "${DB_PORT_HOST:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${DB_NAME:-cloudvault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  aws-emulator:
+    build:
+      context: ./infra/aws-emulator
+      dockerfile: Dockerfile
+    container_name: online-boutique-aws-emulator
+    command: ["-p", "9297", "-b", "0.0.0.0", "-t", "off"]
+    ports:
+      - "9297:9297"
+      - "3001:3001"
+      - "3002:3002"
+    volumes:
+      - aws_emulator_home:/home/emulator
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "test -f /home/emulator/.aws/emulator/9297/emulator_credentials && curl -sf --cacert /home/emulator/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health >/dev/null",
+        ]
+      interval: 4s
+      timeout: 5s
+      retries: 15
+
+  catalog-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: online-boutique-catalog
+    network_mode: "service:aws-emulator"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws-emulator:
+        condition: service_healthy
+    volumes:
+      - aws_emulator_home:/aws-emulator-home:ro
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: catalog-service
+      SERVICE_ENTRYPOINT: dist/src/main-catalog.js
+      PORT: 3001
+      CORS_ORIGIN: "*"
+      JWT_SECRET: ${JWT_SECRET:-online-boutique-dev-jwt-secret}
+      CLOUD_PROVIDER: ${CLOUD_PROVIDER:-aws}
+
+      DB_AUTH_MODE: ${DB_AUTH_MODE:-password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-cloudvault}
+      DB_USER: ${DB_USER:-app_user}
+      DB_PASSWORD: ${DB_PASSWORD:-app_secret_password}
+      DB_SSL_MODE: ${DB_SSL_MODE:-disable}
+      DB_IAM_TOKEN_TTL_SECONDS: ${DB_IAM_TOKEN_TTL_SECONDS:-600}
+
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_PUBLIC_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_S3_FORCE_PATH_STYLE: "true"
+      NODE_EXTRA_CA_CERTS: /aws-emulator-home/.aws/emulator/9297/ca.pem
+      AWS_SHARED_CREDENTIALS_FILE: /aws-emulator-home/.aws/emulator/9297/emulator_credentials
+      AWS_CONFIG_FILE: /aws-emulator-home/.aws/emulator/9297/config
+      AWS_ASSUME_ROLE_ARN: ${CATALOG_ASSUME_ROLE_ARN:-arn:aws:iam::000000000000:role/online-boutique-eks-irsa-role}
+      AWS_ROLE_SESSION_NAME: catalog-service-session
+
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-online-boutique-assets}
+      AWS_EMULATOR_INIT: "true"
+      RUN_MIGRATIONS: "true"
+      RUN_DB_SEED: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:3001/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  orders-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: online-boutique-orders
+    network_mode: "service:aws-emulator"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws-emulator:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+    volumes:
+      - aws_emulator_home:/aws-emulator-home:ro
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: orders-service
+      SERVICE_ENTRYPOINT: dist/src/main-orders.js
+      PORT: 3002
+      CORS_ORIGIN: "*"
+      JWT_SECRET: ${JWT_SECRET:-online-boutique-dev-jwt-secret}
+      CATALOG_SERVICE_URL: http://127.0.0.1:3001
+      CLOUD_PROVIDER: ${CLOUD_PROVIDER:-aws}
+
+      DB_AUTH_MODE: ${DB_AUTH_MODE:-password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-cloudvault}
+      DB_USER: ${DB_USER:-app_user}
+      DB_PASSWORD: ${DB_PASSWORD:-app_secret_password}
+      DB_SSL_MODE: ${DB_SSL_MODE:-disable}
+      DB_IAM_TOKEN_TTL_SECONDS: ${DB_IAM_TOKEN_TTL_SECONDS:-600}
+
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_PUBLIC_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_S3_FORCE_PATH_STYLE: "true"
+      NODE_EXTRA_CA_CERTS: /aws-emulator-home/.aws/emulator/9297/ca.pem
+      AWS_SHARED_CREDENTIALS_FILE: /aws-emulator-home/.aws/emulator/9297/emulator_credentials
+      AWS_CONFIG_FILE: /aws-emulator-home/.aws/emulator/9297/config
+      AWS_ASSUME_ROLE_ARN: ${ORDERS_ASSUME_ROLE_ARN:-arn:aws:iam::000000000000:role/online-boutique-ecs-task-role}
+      AWS_ROLE_SESSION_NAME: orders-service-session
+
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-online-boutique-assets}
+      AWS_EMULATOR_INIT: "false"
+      RUN_MIGRATIONS: "false"
+      RUN_DB_SEED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:3002/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: online-boutique-frontend
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
+  aws_emulator_home:

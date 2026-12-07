@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  role         String   @default("customer") // customer | admin
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+}
+
+model Product {
+  id            String      @id @default(uuid())
+  sku           String      @unique
+  name          String
+  description   String
+  pictureKey    String
+  priceUsdCents Int
+  categories    String[]
+  stockCount    Int         @default(100)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  sessionId String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sessionId, productId])
+  @@index([sessionId])
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderNumber       String      @unique
+  sessionId         String
+  userId            String?
+  user              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email             String
+  shippingAddress   String
+  city              String
+  state             String
+  zipCode           String
+  country           String
+  currency          String      @default("USD")
+  subtotalCents     Int
+  shippingCents     Int
+  totalCents        Int
+  status            String      @default("CONFIRMED")
+  receiptObjectKey  String?
+  processedByIamArn String?
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+
+  @@index([sessionId])
+  @@index([userId])
+}
+
+model OrderItem {
+  id             String   @id @default(uuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String
+  unitPriceCents Int
+  quantity       Int
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  action        String
+  resourceType  String
+  resourceId    String?
+  actorIdentity String
+  cloudProvider String
+  dbAuthMode    String
+  metadata      Json?
+  createdAt     DateTime @default(now())
+}
