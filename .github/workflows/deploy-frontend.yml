@@ -1,0 +1,67 @@
+name: Deploy Frontend to AWS Amplify
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ROLE_ARN: arn:aws:iam::797321918492:role/GitHubActions-Dev
+  AMPLIFY_APP: kanso-frontend
+  AMPLIFY_ENV: production
+  AWS_AMPLIFY_TELEMETRY: "0"
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install & Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://api.metal.qzz.io
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install latest AWS CLI v2 (for amplifygen3)
+        run: |
+          curl -sS "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
+          unzip -q /tmp/awscliv2.zip -d /tmp
+          sudo /tmp/aws/install --update
+          aws --version
+
+      - name: Deploy to AWS Amplify Gen 3
+        run: |
+          aws amplifygen3 deploy \
+            --region ${{ env.AWS_REGION }} \
+            --app ${{ env.AMPLIFY_APP }} \
+            --env ${{ env.AMPLIFY_ENV }} \
+            --prebuilt ./frontend/dist \
+            --yes

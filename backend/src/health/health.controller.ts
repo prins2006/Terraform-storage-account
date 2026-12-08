@@ -64,7 +64,7 @@ export class HealthController {
     });
   }
 
-  @Get('api/v1/diagnostics')
+  @Get(['api/v1/diagnostics', 'api/v1/orders-diagnostics'])
   async diagnostics() {
     const cloudProvider = this.configService.get('cloudProvider', { infer: true });
     const dbConfig = this.configService.get('database', { infer: true });
@@ -117,7 +117,7 @@ export class HealthController {
     };
   }
 
-  @Post('api/v1/diagnostics/test-db-iam-token')
+  @Post(['api/v1/diagnostics/test-db-iam-token', 'api/v1/orders-diagnostics/test-db-iam-token'])
   async testDbIamToken() {
     const db = this.configService.get('database', { infer: true });
     const tokenInfo = await this.dbIamProvider.getAuthToken({
