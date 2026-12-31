@@ -1,13 +1,6 @@
 name: Deploy Backend to Amazon ECS
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "backend/**"
-      - ".aws/**"
-      - ".github/workflows/deploy-ecs.yml"
   workflow_dispatch:
 
 permissions:

@@ -10,7 +10,9 @@ import envConfig, { type AppConfig } from '../config/env.config';
 import { AwsIdentityProvider } from './providers/aws/aws-identity.provider';
 import { AwsRdsIamProvider } from './providers/aws/aws-rds-iam.provider';
 import { AwsS3Provider } from './providers/aws/aws-s3.provider';
-import { AzurePlaceholderProvider } from './providers/azure/azure-placeholder.provider';
+import { AzureBlobProvider } from './providers/azure/azure-blob.provider';
+import { AzureIdentityProvider } from './providers/azure/azure-identity.provider';
+import { AzurePostgresIamProvider } from './providers/azure/azure-postgres-iam.provider';
 import { GcpPlaceholderProvider } from './providers/gcp/gcp-placeholder.provider';
 
 describe('CloudModule plug-and-play registry', () => {
@@ -39,16 +41,16 @@ describe('CloudModule plug-and-play registry', () => {
     expect(moduleRef.get(DB_IAM_AUTH_PROVIDER)).toBeInstanceOf(AwsRdsIamProvider);
   });
 
-  it('wires Azure scaffold when CLOUD_PROVIDER=azure', async () => {
+  it('wires Azure providers when CLOUD_PROVIDER=azure', async () => {
     process.env.CLOUD_PROVIDER = 'azure';
 
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true, load: [envConfig] }), CloudModule],
     }).compile();
 
-    expect(moduleRef.get(CLOUD_IDENTITY_PROVIDER)).toBeInstanceOf(AzurePlaceholderProvider);
-    expect(moduleRef.get(OBJECT_STORAGE_PROVIDER)).toBeInstanceOf(AzurePlaceholderProvider);
-    expect(moduleRef.get(DB_IAM_AUTH_PROVIDER)).toBeInstanceOf(AzurePlaceholderProvider);
+    expect(moduleRef.get(CLOUD_IDENTITY_PROVIDER)).toBeInstanceOf(AzureIdentityProvider);
+    expect(moduleRef.get(OBJECT_STORAGE_PROVIDER)).toBeInstanceOf(AzureBlobProvider);
+    expect(moduleRef.get(DB_IAM_AUTH_PROVIDER)).toBeInstanceOf(AzurePostgresIamProvider);
   });
 
   it('wires GCP scaffold when CLOUD_PROVIDER=gcp', async () => {

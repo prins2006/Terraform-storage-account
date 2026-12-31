@@ -33,9 +33,11 @@ export interface AppConfig {
     roleSessionName: string;
   };
   azure: {
+    clientId?: string;
     storageAccount?: string;
     storageContainer: string;
     endpointUrl?: string;
+    publicEndpointUrl?: string;
   };
   gcp: {
     projectId?: string;
@@ -106,9 +108,11 @@ export default (): AppConfig => {
       roleSessionName: process.env.AWS_ROLE_SESSION_NAME || 'online-boutique-session',
     },
     azure: {
+      clientId: process.env.AZURE_CLIENT_ID || undefined,
       storageAccount: process.env.AZURE_STORAGE_ACCOUNT || undefined,
       storageContainer: process.env.AZURE_STORAGE_CONTAINER || 'online-boutique-assets',
       endpointUrl: process.env.AZURE_STORAGE_ENDPOINT || undefined,
+      publicEndpointUrl: process.env.AZURE_STORAGE_PUBLIC_ENDPOINT || undefined,
     },
     gcp: {
       projectId: process.env.GCP_PROJECT_ID || undefined,

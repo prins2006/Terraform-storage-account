@@ -222,7 +222,7 @@ export function CartDrawer({ cart, currency, onClose, onRefresh, onOrderPlaced }
               </div>
               <button type="submit" className="btn btn-primary" disabled={submitting}>
                 <CheckCircle2 size={16} />
-                {submitting ? 'Placing Order & Archiving Receipt to S3...' : 'Place Order'}
+                {submitting ? 'Placing Order & Archiving Receipt...' : 'Place Order'}
               </button>
             </form>
           </>

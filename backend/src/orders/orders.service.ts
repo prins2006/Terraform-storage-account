@@ -170,7 +170,9 @@ export class OrdersService {
       },
     });
 
-    this.logger.log(`Processed order ${order.orderNumber} via catalog-service + S3 receipt ${receiptKey}`);
+    this.logger.log(
+      `Processed order ${order.orderNumber} via catalog-service + object-storage receipt ${receiptKey}`,
+    );
     return order;
   }
 
@@ -214,7 +216,7 @@ export class OrdersService {
         await this.storageProvider.deleteObject(order.receiptObjectKey);
       } catch (err) {
         this.logger.warn(
-          `Could not delete S3 receipt ${order.receiptObjectKey}: ${
+          `Could not delete object-storage receipt ${order.receiptObjectKey}: ${
             err instanceof Error ? err.message : String(err)
           }`,
         );

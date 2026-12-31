@@ -45,7 +45,7 @@ export function OrdersPanel({
       if (presigned?.orderNumber === order.orderNumber) {
         setPresigned(null);
       }
-      setNotice(`Deleted order ${order.orderNumber} from PostgreSQL and removed its S3 receipt.`);
+      setNotice(`Deleted order ${order.orderNumber} from PostgreSQL and removed its stored receipt.`);
       await onOrdersChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete order');
@@ -58,7 +58,7 @@ export function OrdersPanel({
     <div style={{ display: 'grid', gap: 18 }}>
       {latestOrder && (
         <div className="alert alert-success">
-          <strong>Order Confirmed: {latestOrder.orderNumber}</strong> — Persisted in PostgreSQL and receipt archived to S3 ({latestOrder.receiptObjectKey}).
+          <strong>Order Confirmed: {latestOrder.orderNumber}</strong> — Persisted in PostgreSQL and receipt archived to object storage ({latestOrder.receiptObjectKey}).
         </div>
       )}
 
@@ -68,7 +68,7 @@ export function OrdersPanel({
       {presigned && (
         <div className="alert alert-info">
           <div style={{ fontWeight: 700, marginBottom: 4 }}>
-            S3 Presigned Receipt URL for {presigned.orderNumber} (300s TTL)
+            Signed Receipt URL for {presigned.orderNumber}
           </div>
           <a href={presigned.url} target="_blank" rel="noreferrer" className="mono" style={{ wordBreak: 'break-all' }}>
             {presigned.url}
@@ -80,7 +80,7 @@ export function OrdersPanel({
         <div className="card-header">
           <h2 className="card-title">
             <PackageCheck size={18} color="var(--accent)" />
-            Order History &amp; S3 Receipts ({orders.length})
+            Order History &amp; Receipts ({orders.length})
           </h2>
         </div>
 
@@ -132,7 +132,7 @@ export function OrdersPanel({
                           onClick={() => void handlePresign(order.id)}
                         >
                           <ExternalLink size={13} />
-                          Presign S3
+                          Get Signed URL
                         </button>
                         <button
                           type="button"

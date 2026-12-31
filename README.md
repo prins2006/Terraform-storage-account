@@ -1,6 +1,6 @@
 # Online Boutique — Multi-Cloud IAM & DevOps Practice E-Commerce App
 
-An e-commerce application inspired by Google's [Online Boutique (`microservices-demo`)](https://github.com/GoogleCloudPlatform/microservices-demo) (Apache-2.0 theme, icons, and product catalog), engineered specifically for DevOps/SRE engineers to practice running real workloads with **Cloud IAM Roles**, **S3 object storage**, and **dual PostgreSQL authentication (`password` or `iam`)**.
+An e-commerce application inspired by Google's [Online Boutique (`microservices-demo`)](https://github.com/GoogleCloudPlatform/microservices-demo) (Apache-2.0 theme, icons, and product catalog), engineered specifically for DevOps/SRE engineers to practice running real workloads with **cloud workload identities**, **object storage**, and **dual PostgreSQL authentication (`password` or provider-native IAM tokens)**.
 
 ---
 
@@ -25,8 +25,11 @@ Frontend (React + Nginx Reverse Proxy :8080)
 
 ### Pluggable Cloud Provider Layer (`backend/src/cloud/`)
 All application code depends only on NestJS DI tokens (`CLOUD_IDENTITY_PROVIDER`, `OBJECT_STORAGE_PROVIDER`, `DB_IAM_AUTH_PROVIDER`), switched via `CLOUD_PROVIDER=aws|azure|gcp`:
-- **`aws` (Implemented)**: `fromNodeProviderChain` (EKS IRSA, ECS Task Role, EC2 IMDSv2, STS `AssumeRole`), `STS GetCallerIdentity`, `S3Client`, and `@aws-sdk/rds-signer`. Tested locally with the official **AWS Emulator (`aws-emulator`)**.
-- **`azure` & `gcp` (Plug-and-Play Scaffolds)**: Ready to wire without changing business logic — see [docs/EXTENDING_AZURE_GCP.md](docs/EXTENDING_AZURE_GCP.md).
+- **`aws` (Implemented)**: `fromNodeProviderChain`, STS identity, S3, and RDS IAM token signing. Tested locally with the official AWS emulator.
+- **`azure` (Implemented)**: `DefaultAzureCredential`, Azure Blob Storage with user-delegation SAS URLs, and Azure Database for PostgreSQL Entra token support.
+- **`gcp` (Scaffold)**: Provider methods are not implemented yet — see [docs/EXTENDING_AZURE_GCP.md](docs/EXTENDING_AZURE_GCP.md).
+
+The production Azure deployment is defined in [infra/azure/](infra/azure/) and documented in [docs/DEPLOYMENT_AZURE_TERRAFORM.md](docs/DEPLOYMENT_AZURE_TERRAFORM.md). It deploys a globally routed Front Door/WAF frontend, private Container Apps services, private PostgreSQL and Blob Storage, Key Vault-backed secrets, and GitHub OIDC image publishing.
 
 ---
 
@@ -167,6 +170,7 @@ The number in parentheses — e.g., `Audit Trail (6)` — is simply the count of
 
 ## Further Reading
 
+- [Azure Terraform Deployment Guide](docs/DEPLOYMENT_AZURE_TERRAFORM.md)
 - [AWS Production Deployment Guide (EKS IRSA, ECS Task Role, EC2, RDS IAM)](docs/DEPLOYMENT_AWS.md)
-- [Extending to Azure & GCP (Plug-and-Play Guide)](docs/EXTENDING_AZURE_GCP.md)
+- [GCP Provider Extension Guide](docs/EXTENDING_AZURE_GCP.md)
 >>>>>>> 9aad131 (Intial Commit)

@@ -1,29 +1,16 @@
-# Plug-and-Play Guide: Extending to Azure & GCP IAM
+# Cloud Provider Support and GCP Extension Guide
 
-All business modules (`ServicesModule`, `ArtifactsModule`, `AuditModule`, `HealthModule`, and `PrismaService`) depend **only** on three NestJS DI tokens defined in `backend/src/cloud/cloud.constants.ts`:
+Azure identity, Blob Storage, and PostgreSQL Entra-token adapters are implemented. The production Azure deployment, private-network topology, Key Vault secrets, and Terraform workflow are documented in [DEPLOYMENT_AZURE_TERRAFORM.md](./DEPLOYMENT_AZURE_TERRAFORM.md).
+
+GCP remains a scaffold; its identity, storage, and database token methods are not implemented. The steps below describe the intended GCP extension.
+
+All business modules (catalog, orders, audit, health, and `PrismaService`) depend **only** on three NestJS DI tokens defined in `backend/src/cloud/cloud.constants.ts`:
 
 - `CLOUD_IDENTITY_PROVIDER` -> `CloudIdentityProvider`
 - `OBJECT_STORAGE_PROVIDER` -> `ObjectStorageProvider`
 - `DB_IAM_AUTH_PROVIDER` -> `DatabaseIamAuthProvider`
 
 `CloudModule` selects which implementation to bind based on `CLOUD_PROVIDER=aws|azure|gcp`.
-
----
-
-## Adding Azure (Managed Identity / Workload Identity + Azurite / LocalStack Azure)
-
-1. **Install Azure SDKs** in `backend/`:
-   ```bash
-   npm install @azure/identity @azure/storage-blob
-   ```
-2. **Implement the 3 interfaces** in `backend/src/cloud/providers/azure/`:
-   - `AzureIdentityProvider`: Use `DefaultAzureCredential` (works with AKS Workload Identity, App Service / VM Managed Identity, and Azure CLI).
-   - `AzureBlobStorageProvider`: Use `BlobServiceClient` with `DefaultAzureCredential` in production, or `AZURE_STORAGE_ENDPOINT` (`http://localhost:10000` for Azurite / `http://localhost:4566` for LocalStack Azure).
-   - `AzurePostgresIamProvider`: Call `new DefaultAzureCredential().getToken('https://ossrdbms-aad.database.windows.net/.default')` to get an Entra ID access token for Azure Database for PostgreSQL!
-3. **Wire them in `backend/src/cloud/cloud.module.ts`** under the `azure` key in the provider registry maps.
-4. **Local Emulators for Azure**:
-   - `localstack/localstack-azure` (already present in your local Docker images)
-   - `mcr.microsoft.com/azure-storage/azurite` (Blob/Queue/Table emulator, also present locally)
 
 ---
 

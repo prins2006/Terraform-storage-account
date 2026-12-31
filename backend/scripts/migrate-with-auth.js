@@ -50,7 +50,7 @@ async function buildDatabaseUrl() {
   const name = process.env.DB_NAME || 'cloudvault';
   const user = process.env.DB_USER || 'app_user';
   const sslMode = (process.env.DB_SSL_MODE || 'disable').toLowerCase();
-  const sslQuery = sslMode === 'disable' ? 'sslmode=disable' : sslMode === 'require' ? 'sslmode=require' : 'sslmode=no-verify';
+  const sslQuery = sslMode === 'disable' ? 'sslmode=disable' : sslMode === 'require' ? 'sslmode=verify-full' : 'sslmode=no-verify';
 
   if (authMode !== 'iam') {
     if (process.env.DATABASE_URL) {
@@ -58,6 +58,20 @@ async function buildDatabaseUrl() {
     }
     const password = encodeURIComponent(process.env.DB_PASSWORD || '');
     return `postgresql://${encodeURIComponent(user)}:${password}@${host}:${port}/${name}?schema=public&${sslQuery}`;
+  }
+
+  if (cloudProvider === 'azure') {
+    const { DefaultAzureCredential } = require('@azure/identity');
+    const credential = new DefaultAzureCredential({
+      managedIdentityClientId: process.env.AZURE_CLIENT_ID || undefined,
+    });
+    const token = await credential.getToken(
+      'https://ossrdbms-aad.database.windows.net/.default',
+    );
+    if (!token) {
+      throw new Error('Azure credential provider did not return a PostgreSQL access token');
+    }
+    return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(token.token)}@${host}:${port}/${name}?schema=public&${sslQuery}`;
   }
 
   if (cloudProvider !== 'aws') {

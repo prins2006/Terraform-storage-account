@@ -157,6 +157,9 @@ services:
         condition: service_healthy
       orders-service:
         condition: service_healthy
+    environment:
+      CATALOG_SERVICE_URL: http://aws-emulator:3001
+      ORDERS_SERVICE_URL: http://aws-emulator:3002
     ports:
       - "8080:80"
 

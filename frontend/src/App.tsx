@@ -185,7 +185,7 @@ export function App() {
     setSelectedProduct(null);
   };
 
-  const providerLabel = catalogDiagnostics?.cloud.activeProvider?.toUpperCase() || 'AWS';
+  const providerLabel = catalogDiagnostics?.cloud.activeProvider?.toUpperCase() || 'CLOUD';
   const endpointModeLabel = catalogDiagnostics?.cloud.identity?.endpointMode || 'emulator';
   const dbMode = catalogDiagnostics?.database.authMode?.toUpperCase() || 'PASSWORD';
 
@@ -224,7 +224,7 @@ export function App() {
       <div className="ks-telemetry-bar">
         <div className="ks-telemetry-inner">
           <span className="mono">
-            FREE DISPATCH OVER $75 · S3 OBJECT MEDIA &amp; RECEIPTS · 2 BACKEND SERVICES
+            FREE DISPATCH OVER $75 · CLOUD OBJECT MEDIA &amp; RECEIPTS · 2 BACKEND SERVICES
           </span>
           <button
             type="button"
@@ -342,7 +342,7 @@ export function App() {
                   <h1 className="ks-hero-title">Functional everyday goods, backed by real IAM.</h1>
                   <p className="ks-hero-desc">
                     Browse curated apparel, homewares, and travel essentials. Every photo streams
-                    from S3 through <strong>catalog-service</strong>, while checkout reserves stock
+                    from cloud object storage through <strong>catalog-service</strong>, while checkout reserves stock
                     and archives JSON receipts via <strong>orders-service</strong>.
                   </p>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -363,7 +363,7 @@ export function App() {
                   </div>
                   <div>
                     <div className="ks-spec-label">Object Storage</div>
-                    <div className="ks-spec-val">{providerLabel} S3 (IAM)</div>
+                    <div className="ks-spec-val">{providerLabel} object storage (identity)</div>
                   </div>
                   <div>
                     <div className="ks-spec-label">PostgreSQL Auth</div>
@@ -481,7 +481,7 @@ export function App() {
               <div>
                 <div className="ks-eyebrow" style={{ marginBottom: 4 }}>FULFILLMENT &amp; AUDIT</div>
                 <strong style={{ fontSize: 16 }}>
-                  Every checkout writes transactional orders to PostgreSQL and archives JSON receipts to S3.
+                  Every checkout writes transactional orders to PostgreSQL and archives JSON receipts to cloud object storage.
                 </strong>
               </div>
               <button

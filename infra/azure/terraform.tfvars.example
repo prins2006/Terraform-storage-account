@@ -1,0 +1,5 @@
+location              = "centralindia"
+name_prefix           = "kansosupply"
+terraform_operator_ip = "203.0.113.10/32"
+github_repository     = "YOUR_GITHUB_OWNER/kanso-supply-multi-cloud"
+github_branch         = "main"

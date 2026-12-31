@@ -89,7 +89,7 @@ export function DiagnosticsPanel({
                 </span>
               </div>
               <div className="kv-row">
-                <span className="kv-label">S3 Bucket</span>
+                <span className="kv-label">Object Storage</span>
                 <span className="kv-value">
                   {data.storage.bucket} ({data.storage.healthy ? 'Ready' : 'Error'})
                 </span>
@@ -112,7 +112,7 @@ export function DiagnosticsPanel({
               <KeyRound size={14} />
               {testingTarget === key
                 ? 'Signing IAM DB Token...'
-                : `Test RDS IAM DB Token (${key}-service)`}
+                : `Test DB Auth Token (${key}-service)`}
             </button>
           </div>
         ))}
@@ -121,7 +121,7 @@ export function DiagnosticsPanel({
       {tokenResult && (
         <div className="alert alert-info" style={{ marginBottom: 0 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>
-            Signed {tokenResult.provider.toUpperCase()} RDS IAM Token ({tokenResult.cached ? 'cached' : 'fresh'}) for {tokenResult.targetUser}@{tokenResult.targetHost}
+            Signed {tokenResult.provider.toUpperCase()} DB auth token ({tokenResult.cached ? 'cached' : 'fresh'}) for {tokenResult.targetUser}@{tokenResult.targetHost}
           </div>
           <div className="mono" style={{ wordBreak: 'break-all', marginBottom: 4 }}>
             {tokenResult.tokenPreview}
@@ -140,9 +140,9 @@ export function DiagnosticsPanel({
             <span className="badge badge-accent">{catalogDiagnostics.cloud.activeProvider.toUpperCase()}</span>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>
-            Both <strong>catalog-service</strong> and <strong>orders-service</strong> resolve IAM
-            roles independently via STS, read/write S3 assets &amp; order receipts, and connect to
-            PostgreSQL using either password or RDS IAM tokens.
+            Both <strong>catalog-service</strong> and <strong>orders-service</strong> use workload
+            identities to access cloud object storage and connect to PostgreSQL using password or
+            provider-native database tokens.
           </p>
         </div>
 
@@ -155,9 +155,8 @@ export function DiagnosticsPanel({
             <span className="badge badge-green">Dual Mode</span>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.55 }}>
-            Configured via <span className="mono">DB_AUTH_MODE=password|iam</span>. In{' '}
-            <span className="mono">iam</span> mode, <span className="mono">pg.Pool</span> mints
-            and caches 15-minute AWS RDS SigV4 tokens via <span className="mono">@aws-sdk/rds-signer</span>.
+            Configured via <span className="mono">DB_AUTH_MODE=password|iam</span>. IAM mode obtains
+            and caches short-lived database tokens from the active cloud provider.
           </p>
         </div>
 
@@ -165,7 +164,7 @@ export function DiagnosticsPanel({
           <div className="card-header">
             <h2 className="card-title">
               <HardDrive size={18} color="var(--amber)" />
-              S3 Media &amp; Receipts
+              Object Media &amp; Receipts
             </h2>
             <span className="badge badge-green">IAM Role</span>
           </div>

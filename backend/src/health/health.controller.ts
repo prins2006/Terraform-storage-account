@@ -96,7 +96,7 @@ export class HealthController {
         activeProvider: cloudProvider,
         supportedProviders: [
           { id: 'aws', status: 'implemented', emulator: 'Official AWS Emulator (aws-emulator)' },
-          { id: 'azure', status: 'plug-and-play-scaffold', emulator: 'LocalStack Azure / Azurite' },
+          { id: 'azure', status: 'implemented', emulator: 'Azurite (not included in Docker Compose)' },
           { id: 'gcp', status: 'plug-and-play-scaffold', emulator: 'fake-gcs-server / GCE Metadata' },
         ],
         identity,
@@ -159,8 +159,8 @@ export class HealthController {
       tokenPreview: tokenInfo.tokenPreview,
       note:
         db.authMode === 'iam'
-          ? 'Live pool uses this signed IAM token automatically on every new PostgreSQL connection.'
-          : 'DB_AUTH_MODE is currently "password"; this confirms IAM DB token signing already works with your active IAM role.',
+          ? 'Live pool uses this provider token automatically for new PostgreSQL connections.'
+          : 'DB_AUTH_MODE is currently "password"; this confirms provider-native database token generation is available.',
     };
   }
 }

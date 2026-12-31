@@ -36,7 +36,7 @@ export function AdminCatalogPanel({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!image) {
-      setError('Please select a product image to upload to S3.');
+      setError('Please select a product image to upload to object storage.');
       return;
     }
 
@@ -67,7 +67,7 @@ export function AdminCatalogPanel({
         image,
       });
       setMessage(
-        `Created "${created.name}" (${created.sku}) under [${created.categories.join(', ')}] and uploaded image to S3 key ${created.pictureKey}`,
+        `Created "${created.name}" (${created.sku}) under [${created.categories.join(', ')}] and uploaded image to object key ${created.pictureKey}`,
       );
       setName('');
       setDescription('');
@@ -118,7 +118,7 @@ export function AdminCatalogPanel({
           <div className="card-header">
             <h2 className="card-title">
               <PlusCircle size={18} color="var(--accent)" />
-              Add New Product (PostgreSQL + S3)
+              Add New Product (PostgreSQL + Object Storage)
             </h2>
           </div>
 
@@ -203,7 +203,7 @@ export function AdminCatalogPanel({
             </div>
 
             <div className="field">
-              <label htmlFor="prod-img">Product Image (stored in S3 via IAM Role)</label>
+              <label htmlFor="prod-img">Product Image (stored via cloud identity)</label>
               <input
                 ref={fileRef}
                 id="prod-img"
@@ -217,7 +217,7 @@ export function AdminCatalogPanel({
 
             <button type="submit" className="btn btn-primary" disabled={saving || !isAdmin}>
               <UploadCloud size={16} />
-              {saving ? 'Uploading to S3 & Saving...' : 'Publish Product to Store'}
+              {saving ? 'Uploading & Saving...' : 'Publish Product to Store'}
             </button>
           </form>
         </div>
